@@ -21,6 +21,7 @@ RADICE = Path(__file__).resolve().parents[4]
 LISTINO = RADICE / ".cache" / "price_guide_1.json"
 DURATA = 24 * 3600
 CENT = Decimal("0.01")
+CAMPI = ("idArticle", "idProduct", "nome", "espansione", "condizione", "lingua", "foil", "prezzo", "quantita", "altro")
 
 
 def denaro(testo):
@@ -35,6 +36,21 @@ def denaro(testo):
     return Decimal(re.sub(r"[.,]", "", grezzo)).quantize(CENT)
 
 
+def leggi(testo):
+    """Le righe di leggi_inserzioni.js, come array JSON o una per riga."""
+    testo = testo.strip()
+    righe = json.loads(testo) if testo.startswith("[") else [r for r in testo.splitlines() if r.strip()]
+    inserzioni = []
+    for riga in righe:
+        campi = riga.split("|")
+        if len(campi) != 10:
+            sys.exit(f"Riga non valida ({len(campi)} campi invece di 10): {riga}")
+        i = dict(zip(CAMPI, campi))
+        i["idProduct"] = int(i["idProduct"]) if i["idProduct"] else None
+        inserzioni.append(i)
+    return inserzioni
+
+
 def scarica(forza=False):
     if not forza and LISTINO.exists() and time.time() - LISTINO.stat().st_mtime < DURATA:
         return
@@ -46,13 +62,15 @@ def scarica(forza=False):
     parziale.replace(LISTINO)
 
 
-def proposta(inserzione, listino, minimo, soglia):
+def proposta(inserzione, listino, minimo, soglia, scarto):
     """(prezzo attuale, prezzo proposto o None, nota) di una inserzione."""
     attuale = denaro(inserzione["prezzo"])
+    if inserzione["foil"] not in ("S", "N"):
+        return attuale, None, "foil non leggibile"
     voce = listino.get(inserzione["idProduct"])
     if voce is None:
         return attuale, None, "non nel listino"
-    trend = voce.get("trend-foil" if inserzione["foil"] else "trend")
+    trend = voce.get("trend-foil" if inserzione["foil"] == "S" else "trend")
     if not trend or Decimal(str(trend)).quantize(CENT, ROUND_HALF_UP) <= 0:
         return attuale, None, "senza trend"
     nuovo = max(Decimal(str(trend)).quantize(CENT, ROUND_HALF_UP), minimo)
@@ -63,7 +81,8 @@ def proposta(inserzione, listino, minimo, soglia):
     if attuale == 0:
         return attuale, nuovo, "CONTROLLARE"
     variazione = (nuovo - attuale) / attuale * 100
-    return attuale, nuovo, f"{variazione:+.0f}%" + (" CONTROLLARE" if abs(variazione) > soglia else "")
+    fuori = abs(variazione) > soglia and abs(nuovo - attuale) >= scarto
+    return attuale, nuovo, f"{variazione:+.0f}%" + (" CONTROLLARE" if fuori or inserzione["altro"] else "")
 
 
 def main(argv=None):
@@ -73,8 +92,10 @@ def main(argv=None):
     s.add_argument("--forza", action="store_true")
     r = sub.add_parser("proponi")
     r.add_argument("file", nargs="?")
-    r.add_argument("--minimo", type=Decimal, default=Decimal("0.02"), help="prezzo minimo in euro (0.02)")
+    r.add_argument("--minimo", type=Decimal, default=Decimal("0.05"), help="prezzo minimo in euro (0.05)")
     r.add_argument("--soglia", type=Decimal, default=Decimal(30), help="variazione %% oltre cui segnalare (30)")
+    r.add_argument("--scarto", type=Decimal, default=Decimal("0.20"),
+                   help="differenza minima in euro per segnalare (0.20)")
     t = sub.add_parser("trend")
     t.add_argument("id_product", type=int)
     t.add_argument("--foil", action="store_true")
@@ -93,15 +114,15 @@ def main(argv=None):
         valore = voce and voce.get("trend-foil" if a.foil else "trend")
         print(f"Listino del {dati['createdAt']}: " + (f"{valore:.2f} €" if valore else "nessun trend"))
         return
-    letto = json.loads(Path(a.file).read_text() if a.file else sys.stdin.read())
+    inserzioni = leggi(Path(a.file).read_text() if a.file else sys.stdin.read())
     print(f"Listino del {dati['createdAt']}\n")
-    print("| idArticle | Carta | Espansione | Cond. | Foil | Q.tà | Attuale | Proposto | Nota |")
-    print("|---|---|---|---|---|---|---|---|---|")
-    for i in letto["inserzioni"]:
-        attuale, nuovo, nota = proposta(i, listino, a.minimo, a.soglia)
-        print(f"| {i['idArticle']} | {i['nome']} | {i['espansione'] or '?'} | {i['condizione']} | "
-              f"{'sì' if i['foil'] else 'no'} | {i['quantita']} | {attuale if attuale is not None else '?'} | "
-              f"{nuovo if nuovo is not None else '—'} | {nota} |")
+    print("| idArticle | Carta | Espansione | Cond. | Lingua | Foil | Q.tà | Attuale | Proposto | Nota |")
+    print("|---|---|---|---|---|---|---|---|---|---|")
+    for i in inserzioni:
+        attuale, nuovo, nota = proposta(i, listino, a.minimo, a.soglia, a.scarto)
+        print(f"| {i['idArticle']} | {i['nome']} | {i['espansione'] or '?'} | {i['condizione']} | {i['lingua']} | "
+              f"{ {'S': 'sì', 'N': 'no'}.get(i['foil'], '?') } | {i['quantita']} | {attuale if attuale is not None else '?'} | "
+              f"{nuovo if nuovo is not None else '—'} | {nota}{' (' + i['altro'] + ')' if i['altro'] else ''} |")
 
 
 if __name__ == "__main__":

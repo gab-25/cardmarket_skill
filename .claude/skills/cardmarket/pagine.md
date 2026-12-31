@@ -1,6 +1,6 @@
 # Pagine di Cardmarket
 
-Base: `https://www.cardmarket.com/en/Magic`. Dati ripresi da `mtg_ledger`, verificati sul sito tra il 2026-11-26 e il 2026-12-11, salvo dove è scritto "da verificare".
+Base: `https://www.cardmarket.com/en/Magic`. Dati ripresi da `mtg_ledger`, verificati sul sito tra il 2026-11-26 e il 2026-12-31, salvo dove è scritto "da verificare".
 
 ## URL
 
@@ -21,8 +21,9 @@ Base: `https://www.cardmarket.com/en/Magic`. Dati ripresi da `mtg_ledger`, verif
 - Ogni riga ha id `stockRow<idArticle>`. L'`idProduct` si ricava solo dall'immagine: lo fa `leggi_inserzioni.js`.
 - "Edit" apre la finestra di modifica nella stessa pagina. I campi della finestra sono da verificare.
 - I pulsanti "Remove article(s)" e "List article(s)" tolgono e aggiungono le copie indicate nel campo quantità accanto.
-- Le righe per pagina sono da verificare: contale sulla prima pagina prima di stimare quante ne servono.
-- Filtro delle inserzioni: pulsante nella pagina della categoria, apre una finestra (campi da verificare). Serve per arrivare a poche carte senza sfogliare le pagine.
+- 20 righe per pagina; in alto "N Hits" e "Page 1 of N".
+- Il sito sposta i titoli delle icone da `title` a `data-bs-original-title` dopo il caricamento: leggi entrambi.
+- Filtro: modulo GET a sinistra. Parametri: `name`, `idExpansion`, `idLanguage` (1 English, 2 French, 3 German, 4 Spanish, 5 Italian), `condition`, `minPrice`, `maxPrice`, `isFoil` (`Y`, `N`), `idRarity`, `sortBy` (`price_asc`, `price_desc`, `name_asc`, `name_desc`). Esempio, da verificare come URL diretto: `/Stock/Offers/Singles?isFoil=Y&sortBy=price_desc`. Serve per arrivare a poche carte senza sfogliare le pagine.
 - Foil: icona con titolo "Foil" (da verificare). Al primo uso confronta una carta foil nota con l'output dello script.
 
 ## Ricerca e modulo di vendita
@@ -45,7 +46,10 @@ JSON.stringify([...document.querySelectorAll("[id^='productRow']")].map((r) => (
 
 - `#Timeline`: "Unpaid:", "Paid:", "Sent:" con data; un passo non raggiunto è "Not yet sent", "Not yet arrived".
 - Totale, valore e spedizione sono nel riepilogo; la commissione solo nei movimenti.
-- Modulo del codice di tracking e pulsante "Mark as sent": da verificare. Il codice va salvato prima di segnare la spedizione.
+- Le schede dell'elenco mostrano quanti ordini ci sono: Unpaid, Paid, Sent, Arrived.
+- Codice di tracking: sezione "Shipping Method & Tracking Code", campo `trackingNumber`, pulsante "Provide Tracking Number"; visto su un ordine già spedito.
+- "Contact <acquirente>" apre i messaggi (da verificare). "Refund" muove denaro: non usarlo.
+- Pulsante per segnare la spedizione ("Mark as sent"): da verificare. Il codice va salvato prima di segnare la spedizione.
 
 ## Codici
 

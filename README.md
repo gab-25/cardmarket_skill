@@ -1,16 +1,16 @@
 # cardmarket_skill
 
-Skill di Claude Code per gestire le vendite su [Cardmarket](https://www.cardmarket.com) dal browser integrato dell'app desktop di Claude: ordini, inserzioni, prezzi e messaggi.
+Skill di Claude Code per gestire le vendite su [Cardmarket](https://www.cardmarket.com) dal tuo Chrome, con l'estensione Claude in Chrome: ordini, inserzioni, prezzi e messaggi.
 
 ## Uso
 
-Apri questa cartella nella scheda Code dell'app desktop: la skill `cardmarket` si carica da sola. Poi chiedi a parole, oppure scrivi `/cardmarket`.
+Apri Chrome con l'estensione Claude in Chrome collegata e accedi a Cardmarket. Poi apri questa cartella in Claude Code: la skill `cardmarket` si carica da sola. Chiedi a parole, oppure scrivi `/cardmarket`.
 
 - "Quali ordini devo spedire?"
 - "Allinea al trend i prezzi della prima pagina delle mie inserzioni"
 - "Metti in vendita 2 Counterspell di Dominaria Remastered, italiano, EX"
 
-Login e verifiche di Cloudflare li completi tu nel pannello del browser. Ogni modifica richiede la tua conferma.
+Login e verifiche di Cloudflare li completi tu in Chrome. Ogni modifica richiede la tua conferma.
 
 ## Limiti
 
