@@ -1,26 +1,26 @@
 # cardmarket_skill
 
-Skill di Claude Code per gestire le vendite su [Cardmarket](https://www.cardmarket.com) dal tuo Chrome, con l'estensione Claude in Chrome: ordini, inserzioni, prezzi e messaggi.
+A Claude Code skill to manage your sales on [Cardmarket](https://www.cardmarket.com) from your own Chrome, with the Claude in Chrome extension: orders, offers, prices and messages.
 
-## Uso
+## Usage
 
-Apri Chrome con l'estensione Claude in Chrome collegata e accedi a Cardmarket. Poi apri questa cartella in Claude Code: la skill `cardmarket` si carica da sola. Chiedi a parole, oppure scrivi `/cardmarket`.
+Open Chrome with the Claude in Chrome extension connected and log in to Cardmarket. Then open this folder in Claude Code: the `cardmarket` skill loads by itself. Ask in plain words, or type `/cardmarket`.
 
-- "Quali ordini devo spedire?"
-- "Allinea al trend i prezzi della prima pagina delle mie inserzioni"
-- "Metti in vendita 2 Counterspell di Dominaria Remastered, italiano, EX"
+- "Which orders do I have to ship?"
+- "Align the prices on the first page of my offers with the trend"
+- "List 2 Counterspell from Dominaria Remastered, Italian, EX"
 
-Login e verifiche di Cloudflare li completi tu in Chrome. Ogni modifica richiede la tua conferma.
+You complete the login and any Cloudflare check in Chrome. Every change needs your confirmation.
 
-## Limiti
+## Limits
 
-- Cloudflare blocca la lettura di molte pagine di seguito: la skill è per lavori mirati, non per scorrere tutto il magazzino.
-- I prezzi vengono dal listino pubblico di Cardmarket, solo Magic. Il trend non distingue condizione e lingua.
-- Controlla le condizioni d'uso di Cardmarket sull'automazione prima di usarla sul tuo account.
+- Cloudflare blocks reading many pages in a row: the skill is for targeted work, not for going through a whole stock.
+- Prices come from Cardmarket's public price guide, Magic only. The trend ignores condition and language.
+- Check Cardmarket's terms on automation before using it on your account.
 
-## File
+## Files
 
-- `.claude/skills/cardmarket/SKILL.md`: istruzioni
-- `.claude/skills/cardmarket/pagine.md`: URL e struttura delle pagine
-- `.claude/skills/cardmarket/scripts/`: lettura delle pagine e calcolo dei prezzi
+- `.claude/skills/cardmarket/SKILL.md`: instructions
+- `.claude/skills/cardmarket/pages.md`: URLs and page structure
+- `.claude/skills/cardmarket/scripts/`: page readers and price calculation
 - `tests/`: `python3 -m unittest discover tests`
