@@ -14,7 +14,7 @@ You complete the login and any Cloudflare check in Chrome. Every change needs yo
 
 ## Limits
 
-- Cloudflare blocks reading many pages in a row: the skill is for targeted work, not for going through a whole stock.
+- Cloudflare may block reading many pages in a row: the skill then stops and reports how far it got.
 - Prices come from Cardmarket's public price guide, Magic only. The trend ignores condition and language.
 - Check Cardmarket's terms on automation before using it on your account.
 
